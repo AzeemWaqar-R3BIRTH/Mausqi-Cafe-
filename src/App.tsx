@@ -1,15 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { AuditAndCompetitors } from './components/AuditAndCompetitors';
 import { BookingModal } from './components/BookingModal';
 import { ChapterFourExplorer } from './components/ChapterFourExplorer';
 import { DiscoveryAndContent } from './components/DiscoveryAndContent';
 import { Footer } from './components/Footer';
 import { HeroAndChapterOne } from './components/HeroAndChapterOne';
-import { MausqiIntro3D } from './components/MausqiIntro3D';
 import { RoadmapAndInvestment } from './components/RoadmapAndInvestment';
 import { TopBar } from './components/TopBar';
 import { OPTIONAL_ADDONS } from './data/proposalData';
-import { generateProposalPdf } from './utils/pdfExport';
+
+const MausqiIntro3D = lazy(() =>
+  import('./components/MausqiIntro3D').then((m) => ({ default: m.MausqiIntro3D }))
+);
 
 function shouldSkipIntroOnLoad(): boolean {
   if (typeof window === 'undefined') return false;
@@ -43,6 +45,7 @@ export default function App() {
     if (isExportingPdf) return;
     setIsExportingPdf(true);
     try {
+      const { generateProposalPdf } = await import('./utils/pdfExport');
       await generateProposalPdf(selectedAddOnIds);
     } finally {
       setIsExportingPdf(false);
@@ -61,12 +64,21 @@ export default function App() {
       className="min-h-screen bg-[#210406] text-[#F5EBD0]"
     >
       {showIntro && (
-        <MausqiIntro3D
-          onComplete={() => {
-            setShowIntro(false);
-            window.scrollTo({ top: 0, behavior: 'auto' });
-          }}
-        />
+        <Suspense
+          fallback={
+            <div
+              className="fixed inset-0 z-50 bg-[#210406]"
+              aria-hidden="true"
+            />
+          }
+        >
+          <MausqiIntro3D
+            onComplete={() => {
+              setShowIntro(false);
+              window.scrollTo({ top: 0, behavior: 'auto' });
+            }}
+          />
+        </Suspense>
       )}
 
       <TopBar onBookCall={() => setBookingOpen(true)} />
