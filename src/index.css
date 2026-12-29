@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --mausqi-oxblood: #41090c;
+    --mausqi-oxblood-deep: #210406;
+    --mausqi-oxblood-mid: #2f0609;
+    --mausqi-ivory: #f5ebd0;
+    --mausqi-parchment: #faf4e8;
+    --mausqi-parchment-warm: #f2e8d7;
+    --mausqi-caramel: #d9a86c;
+    --mausqi-caramel-deep: #a87235;
+    --mausqi-ink: #290709;
+    --mausqi-muted-dark: #c9b9a3;
+    --mausqi-muted-light: #6b494b;
+    --rex-teal: #094643;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
