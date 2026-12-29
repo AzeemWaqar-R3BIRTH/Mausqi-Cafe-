@@ -11,6 +11,7 @@ import {
   SERVICE_ALLOCATIONS,
   calculateInvestment,
   formatPkr,
+  resolvePublicAsset,
 } from '../data/proposalData';
 
 async function loadImageAsDataUrl(
@@ -46,10 +47,10 @@ export async function generateProposalPdf(selectedAddOnIds: string[]): Promise<v
   const contentWidth = pageWidth - margin * 2;
 
   const [mausqiLight, mausqiDark, rexLight, rexOxblood] = await Promise.all([
-    loadImageAsDataUrl('/assets/logos/mausqi-light.png'),
-    loadImageAsDataUrl('/assets/logos/mausqi-dark.png'),
-    loadImageAsDataUrl('/assets/logos/rex-light.png'),
-    loadImageAsDataUrl('/assets/logos/rex-oxblood.png'),
+    loadImageAsDataUrl(resolvePublicAsset('assets/logos/mausqi-light.png')),
+    loadImageAsDataUrl(resolvePublicAsset('assets/logos/mausqi-dark.png')),
+    loadImageAsDataUrl(resolvePublicAsset('assets/logos/rex-light.png')),
+    loadImageAsDataUrl(resolvePublicAsset('assets/logos/rex-oxblood.png')),
   ]);
 
   const drawLightPageChrome = (pageNum: number, sectionLabel: string) => {

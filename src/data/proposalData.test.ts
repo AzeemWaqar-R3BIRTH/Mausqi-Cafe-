@@ -8,6 +8,7 @@ import {
   calculateInvestment,
   filterGrowthStations,
   formatPkr,
+  resolvePublicAsset,
   validateBookingForm,
 } from './proposalData';
 
@@ -66,4 +67,10 @@ test('validateBookingForm catches missing fields and accepts valid WhatsApp numb
     notes: 'Interested in the 90-day sprint and website build.',
   });
   assert.equal(Object.keys(valid).length, 0);
+});
+
+test('resolvePublicAsset formats root and subpath URLs cleanly', () => {
+  assert.equal(resolvePublicAsset('/assets/logos/mausqi-light.png', '/'), '/assets/logos/mausqi-light.png');
+  assert.equal(resolvePublicAsset('assets/logos/mausqi-light.png', '/Mausqi-Cafe-'), '/Mausqi-Cafe-/assets/logos/mausqi-light.png');
+  assert.equal(resolvePublicAsset('/src/assets/images/hero.jpg', '/Mausqi-Cafe-/'), '/Mausqi-Cafe-/src/assets/images/hero.jpg');
 });

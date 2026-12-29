@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolvePublicAsset } from '../data/proposalData';
 
 interface LogoProps {
   surface?: 'dark' | 'light';
@@ -11,10 +12,11 @@ export const MausqiLogo: React.FC<LogoProps> = ({
   className = 'h-12 w-auto',
   alt = 'Mausqi Café',
 }) => {
-  const src =
+  const src = resolvePublicAsset(
     surface === 'dark'
-      ? '/assets/logos/mausqi-light.png'
-      : '/assets/logos/mausqi-dark.png';
+      ? 'assets/logos/mausqi-light.png'
+      : 'assets/logos/mausqi-dark.png'
+  );
 
   return (
     <img
@@ -40,12 +42,13 @@ export const RexMediaLogo: React.FC<RexLogoProps> = ({
   className = 'h-6 w-auto',
   alt = 'Rex Media',
 }) => {
-  const src =
+  const src = resolvePublicAsset(
     surface === 'dark'
-      ? '/assets/logos/rex-light.png'
+      ? 'assets/logos/rex-light.png'
       : variant === 'teal'
-        ? '/assets/logos/rex-dark.png'
-        : '/assets/logos/rex-oxblood.png';
+        ? 'assets/logos/rex-dark.png'
+        : 'assets/logos/rex-oxblood.png'
+  );
 
   return (
     <img

@@ -99,11 +99,22 @@ export const CLIENT_PROFILE = {
   recommendedAdSpendMaxPkr: 150000,
 } as const;
 
+export function resolvePublicAsset(assetPath: string, baseOverride?: string): string {
+  const envBase =
+    typeof import.meta !== 'undefined' &&
+    (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL
+      ? (import.meta as unknown as { env: { BASE_URL: string } }).env.BASE_URL
+      : '/';
+  const base = baseOverride ?? envBase;
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}${assetPath.replace(/^\/+/, '')}`;
+}
+
 export const PROPOSAL_IMAGES = {
-  heroEspresso: '/src/assets/images/mausqi_hero_espresso_1798547344852.jpg',
-  culinarySpread: '/src/assets/images/mausqi_culinary_spread_1798547346960.jpg',
-  productionReel: '/src/assets/images/mausqi_production_reel_1798547347145.jpg',
-  brandMoodboard: '/src/assets/images/mausqi_brand_moodboard_1798547346926.jpg',
+  heroEspresso: resolvePublicAsset('src/assets/images/mausqi_hero_espresso_1798547344852.jpg'),
+  culinarySpread: resolvePublicAsset('src/assets/images/mausqi_culinary_spread_1798547346960.jpg'),
+  productionReel: resolvePublicAsset('src/assets/images/mausqi_production_reel_1798547347145.jpg'),
+  brandMoodboard: resolvePublicAsset('src/assets/images/mausqi_brand_moodboard_1798547346926.jpg'),
 } as const;
 
 export const CHAPTER_ONE_CONTRAST = {
