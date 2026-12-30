@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { AuditAndCompetitors } from './components/AuditAndCompetitors';
 import { BookingModal } from './components/BookingModal';
 import { ChapterFourExplorer } from './components/ChapterFourExplorer';
@@ -7,7 +7,6 @@ import { Footer } from './components/Footer';
 import { HeroAndChapterOne } from './components/HeroAndChapterOne';
 import { RoadmapAndInvestment } from './components/RoadmapAndInvestment';
 import { TopBar } from './components/TopBar';
-import { OPTIONAL_ADDONS } from './data/proposalData';
 
 const MausqiIntro3D = lazy(() =>
   import('./components/MausqiIntro3D').then((m) => ({ default: m.MausqiIntro3D }))
@@ -21,32 +20,16 @@ function shouldSkipIntroOnLoad(): boolean {
 
 export default function App() {
   const [showIntro, setShowIntro] = useState<boolean>(() => !shouldSkipIntroOnLoad());
-  const [selectedAddOnIds, setSelectedAddOnIds] = useState<string[]>([
-    'addon-table-collateral',
-  ]);
+  const [insightRevealed, setInsightRevealed] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
-
-  const selectedAddOnTitles = useMemo(
-    () =>
-      OPTIONAL_ADDONS.filter((a) => selectedAddOnIds.includes(a.id)).map(
-        (a) => a.title
-      ),
-    [selectedAddOnIds]
-  );
-
-  const handleToggleAddOn = (id: string) => {
-    setSelectedAddOnIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
 
   const handleDownloadPdf = async () => {
     if (isExportingPdf) return;
     setIsExportingPdf(true);
     try {
       const { generateProposalPdf } = await import('./utils/pdfExport');
-      await generateProposalPdf(selectedAddOnIds);
+      await generateProposalPdf();
     } finally {
       setIsExportingPdf(false);
     }
@@ -88,12 +71,13 @@ export default function App() {
           onDownloadPdf={handleDownloadPdf}
           onExploreArchitecture={handleExploreArchitecture}
         />
-        <AuditAndCompetitors />
+        <AuditAndCompetitors
+          insightRevealed={insightRevealed}
+          onRevealInsightChange={setInsightRevealed}
+        />
         <ChapterFourExplorer />
         <DiscoveryAndContent />
         <RoadmapAndInvestment
-          selectedAddOnIds={selectedAddOnIds}
-          onToggleAddOn={handleToggleAddOn}
           onBookCall={() => setBookingOpen(true)}
           onDownloadPdf={handleDownloadPdf}
           isExportingPdf={isExportingPdf}
@@ -111,7 +95,6 @@ export default function App() {
       <BookingModal
         isOpen={bookingOpen}
         onClose={() => setBookingOpen(false)}
-        selectedAddOnTitles={selectedAddOnTitles}
       />
     </div>
   );

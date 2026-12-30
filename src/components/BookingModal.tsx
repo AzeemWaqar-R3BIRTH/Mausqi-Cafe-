@@ -3,6 +3,8 @@ import { CheckCircle2, ExternalLink, X } from 'lucide-react';
 import {
   AGENCY_INFO,
   BookingFormValues,
+  CLIENT_PROFILE,
+  formatPkr,
   validateBookingForm,
 } from '../data/proposalData';
 import { CoBrandLockup } from './SeamlessLogos';
@@ -10,20 +12,18 @@ import { CoBrandLockup } from './SeamlessLogos';
 interface BookingModalProps {
   isOpen: boolean;
   onClose: () => void;
-  selectedAddOnTitles: string[];
 }
 
 const SLOT_OPTIONS = [
-  'Tomorrow · 4:00 PM PKT (In-Person at Mausqi Café)',
+  'Tomorrow · 4:00 PM PKT (In Person at Mausqi Café)',
   'Tomorrow · 8:30 PM PKT (Google Meet / Call)',
-  'This Week · 5:30 PM PKT (In-Person Tasting & Walkthrough)',
+  'This Week · 5:30 PM PKT (In Person Walkthrough)',
   'Weekend · 4:30 PM PKT (Founders Briefing)',
 ];
 
 export const BookingModal: React.FC<BookingModalProps> = ({
   isOpen,
   onClose,
-  selectedAddOnTitles,
 }) => {
   const [form, setForm] = useState<BookingFormValues>({
     name: '',
@@ -56,11 +56,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   };
 
   const whatsappSummary = encodeURIComponent(
-    `Hi Rex Media, this is ${form.name} (${form.role}) from Mausqi Café. I reviewed the growth proposal and would like to schedule our briefing for: ${form.preferredSlot}.${
-      selectedAddOnTitles.length > 0
-        ? ` Selected add-ons: ${selectedAddOnTitles.join(', ')}.`
-        : ''
-    }`
+    `Hi Rex Media, this is ${form.name} (${form.role}) from Mausqi Café. I reviewed the growth proposal (${formatPkr(
+      CLIENT_PROFILE.monthlyRetainerPkr
+    )} monthly package) and would like to schedule our briefing for: ${form.preferredSlot}.`
   );
 
   return (
@@ -88,10 +86,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               id="booking-modal-title"
               className="mt-5 font-display text-3xl font-semibold text-[#F5EBD0]"
             >
-              Schedule Mausqi Café Strategy Walkthrough
+              Schedule Mausqi Café Strategy Review
             </h2>
             <p className="mt-1.5 text-sm text-[#C9B9A3]">
-              Meet with Rex Media in person at Zulfiqar Street 1 or online to finalise Month 1 shoot dates and hero dishes.
+              Meet in person at Zulfiqar Street 1 or online to confirm shoot dates and kickoff priorities.
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
@@ -168,7 +166,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   htmlFor="booking-slot"
                   className="block text-xs font-medium text-[#E7D8BE]"
                 >
-                  Preferred Meeting Format &amp; Window
+                  Preferred Meeting Window
                 </label>
                 <select
                   id="booking-slot"
@@ -199,7 +197,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   htmlFor="booking-notes"
                   className="block text-xs font-medium text-[#E7D8BE]"
                 >
-                  Priority Dishes or Goals to Discuss (Optional)
+                  Notes or Questions
                 </label>
                 <textarea
                   id="booking-notes"
@@ -208,7 +206,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, notes: e.target.value }))
                   }
-                  placeholder="Share hero items, upcoming menu drops, or questions..."
+                  placeholder="Share priorities or questions..."
                   className="mt-1.5 w-full rounded-lg border border-[#D9A86C]/30 bg-[#2A0608] px-3.5 py-2 text-sm text-[#F5EBD0] placeholder:text-[#C9B9A3]/50 focus:border-[#D9A86C] focus:outline-none"
                 />
               </div>
@@ -244,7 +242,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </div>
             <p className="text-sm leading-relaxed text-[#E7D8BE]">
               Thank you, <strong className="text-[#F5EBD0]">{form.name}</strong>. Your walkthrough request for{' '}
-              <span className="text-[#D9A86C]">{form.preferredSlot}</span> is ready. Send directly via WhatsApp or email to lock the calendar invite with our strategy lead.
+              <span className="text-[#D9A86C]">{form.preferredSlot}</span> is ready to share via WhatsApp or email.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <a
@@ -258,7 +256,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </a>
               <a
                 href={`mailto:${AGENCY_INFO.email}?subject=${encodeURIComponent(
-                  'Mausqi Café × Rex Media — Strategy Review Request'
+                  'Mausqi Café × Rex Media · Strategy Review Request'
                 )}&body=${whatsappSummary}`}
                 className="inline-flex items-center gap-2 rounded-lg border border-[#D9A86C]/40 px-5 py-2.5 text-sm font-medium text-[#F5EBD0] hover:bg-[#41090C]"
               >

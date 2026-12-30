@@ -14,7 +14,7 @@ export interface GrowthStation {
   categoryLabel: string;
   problemSolved: string;
   executionStrategy: string;
-  monthlyActivities: string[];
+  includedActivities: string[];
   commercialContribution: string;
   kpis: string[];
   angleDeg: number;
@@ -31,21 +31,11 @@ export interface CompetitorProfile {
   rexCounterStrategy: string;
 }
 
-export interface ServiceAllocation {
+export interface PackageInclusion {
   id: string;
   index: string;
   name: string;
-  sharePercent: number;
-  deliverableSummary: string;
-}
-
-export interface OptionalAddOn {
-  id: string;
-  title: string;
-  cadence: string;
-  pricePkr: number;
-  description: string;
-  recommendedFor: string;
+  detail: string;
 }
 
 export interface BookingFormValues {
@@ -68,35 +58,50 @@ export const AGENCY_INFO = {
   instagramUrl: 'https://www.instagram.com/rexmedia.ae/',
 } as const;
 
+export const MONTHLY_DELIVERABLES = {
+  reels: 12,
+  staticOrCarouselPosts: 8,
+  shootSessions: 2,
+  storiesCadence: 'Daily',
+} as const;
+
 export const CLIENT_PROFILE = {
   name: 'Mausqi Café',
   handle: '@mausqicafe',
   instagramUrl: 'https://www.instagram.com/mausqicafe/',
   industry: 'Hospitality & Specialty Dining',
-  niche: 'Art-Led Late-Night Café, Coffee, Dining & Shisha Lounge',
+  niche: 'Art Led Late Night Café, Coffee, Dining & Shisha Lounge',
   city: 'Karachi',
   country: 'Pakistan',
   neighbourhood: 'Zulfiqar & Al Murtaza Commercial Area, DHA Phase 8',
   address:
-    'Shop No. 1, Building No. 3, 8-C, Zulfiqar Street 1, Zulfiqar & Al Murtaza Commercial Area, DHA Phase 8, Karachi',
-  operatingHours: '3:00 PM – 4:00 AM Daily',
-  launchWindow: 'Launched Mid-December 2026',
-  businessModel: 'B2C Dine-In, Late-Night Social Lounge & Emerging Local Delivery',
+    'Shop No. 1, Building No. 3, 8C, Zulfiqar Street 1, Zulfiqar & Al Murtaza Commercial Area, DHA Phase 8, Karachi',
+  operatingHours: '3:00 PM to 4:00 AM Daily',
+  launchWindow: 'Launched Mid December 2026',
+  businessModel: 'B2C Dine In, Late Night Social Lounge & Local Takeaway',
   offerings: [
     'Specialty Coffee & Ceremonial Matcha',
     'Burgers, Sandwiches & Pizzas',
     'Main Course Pastas & Steaks',
     'Rotating Bakery & Mocktails',
-    'Artisan Shisha & Late-Night Conversations',
+    'Artisan Shisha & Late Night Lounge',
   ],
   targetAudience:
-    'DHA Phase 8 & Clifton/Defence residents, university & creative circles, late-night dining groups, remote afternoon coffee drinkers, and post-dinner dessert/shisha seekers.',
+    'DHA Phase 8 & Clifton residents, creative circles, late night dining groups, afternoon coffee guests, and dessert & shisha seekers.',
   proposalSubdomain: 'mausqi.rexmedia.ae',
-  engagementDuration: '3-Month Initial Growth Sprint (90 Days)',
   currency: 'PKR',
-  monthlyRetainerPkr: 240000,
-  recommendedAdSpendMinPkr: 90000,
-  recommendedAdSpendMaxPkr: 150000,
+  monthlyRetainerPkr: 350000,
+} as const;
+
+export const STRATEGIC_REVEAL = {
+  eyebrow: 'Strategic Positioning Reveal · Scratch Seal',
+  sealedPrompt: 'Swipe across the brass seal to reveal our core positioning angle for Mausqi Café',
+  badge: 'Core Competitive Insight',
+  title: 'Own the Evening Sanctuary, Not Another Quick Coffee Stop',
+  detail:
+    'Nearby Phase 8 cafés compete on sweet iced drinks or casual board games. Mausqi holds a clearer lane: an art led room with a full kitchen, specialty pours, and late night lounge hospitality until 4:00 AM.',
+  footerNote:
+    'Every piece of content, ad placement, and local listing should reinforce this single destination identity.',
 } as const;
 
 export function resolvePublicAsset(assetPath: string, baseOverride?: string): string {
@@ -110,56 +115,69 @@ export function resolvePublicAsset(assetPath: string, baseOverride?: string): st
   return `${normalizedBase}${assetPath.replace(/^\/+/, '')}`;
 }
 
-export const PROPOSAL_IMAGES = {
-  heroEspresso: resolvePublicAsset('src/assets/images/mausqi_hero_espresso_1798547344852.jpg'),
-  culinarySpread: resolvePublicAsset('src/assets/images/mausqi_culinary_spread_1798547346960.jpg'),
-  productionReel: resolvePublicAsset('src/assets/images/mausqi_production_reel_1798547347145.jpg'),
-  brandMoodboard: resolvePublicAsset('src/assets/images/mausqi_brand_moodboard_1798547346926.jpg'),
-} as const;
+export function computeScratchPercent(alphaBytes: Uint8ClampedArray | number[], stride = 4): number {
+  if (!alphaBytes.length) return 0;
+  let cleared = 0;
+  let total = 0;
+  for (let i = 3; i < alphaBytes.length; i += 4 * stride) {
+    total += 1;
+    if (alphaBytes[i] < 128) {
+      cleared += 1;
+    }
+  }
+  return total === 0 ? 0 : Math.round((cleared / total) * 100);
+}
+
+export const BRAND_TOKENS = [
+  { name: 'Heritage Oxblood', hex: '#41090C', role: 'Primary Brand Surface' },
+  { name: 'Midnight Espresso', hex: '#210406', role: 'Deep Evening Canvas' },
+  { name: 'Warm Parchment', hex: '#FAF4E8', role: 'Reading Paper Surface' },
+  { name: 'Antique Brass', hex: '#D9A86C', role: 'Arch Trim & Accents' },
+] as const;
 
 export const CHAPTER_ONE_CONTRAST = {
   consequencesOfInaction: [
     {
-      title: 'Lost After-Dark Footfall on Zulfiqar Street',
+      title: 'Lost Late Night Footfall',
       detail:
-        'Without visible late-night social proof, DHA Phase 8 traffic after 10 PM defaults to established strip landmarks along Main Zulfiqar Avenue and Al Murtaza Lane 2.',
+        'Without visible evening social proof, DHA Phase 8 traffic after 10 PM defaults to familiar main avenue cafés.',
     },
     {
-      title: 'Undefined Menu Hero Anchor',
+      title: 'Unclear Brand Recall',
       detail:
-        'Offering coffee, matcha, steaks, pastas, bakery, and shisha without clear visual hierarchy risks diluting brand recall—guests remember everything vaguely rather than one signature ritual.',
+        'A wide menu without disciplined hierarchy makes it harder for first time guests to remember why Mausqi stands out.',
     },
     {
-      title: 'Low-Intent Google Maps Discovery',
+      title: 'Missed Google Maps Searches',
       detail:
-        'As a newly launched venue, unoptimised Google Business Profile categories, sparse photography, and missing review loops forfeit high-intent "late night café Phase 8" searches.',
+        'As a new venue, an underbuilt Google Business Profile forfeits high intent local searches for late night coffee and dining.',
     },
     {
-      title: 'One-Time Curiosity Visits Without Retention',
+      title: 'Low Repeat Visits',
       detail:
-        'Early opening buzz brings trial tables once; without community nights, WhatsApp table links, and afternoon-to-midnight storytelling, repeat weekly habits never compound.',
+        'Without structured social rhythm and easy table inquiries, curious first visits rarely turn into weekly habits.',
     },
   ],
   immediateGains: [
     {
-      title: 'Signature Dual-Daypart Positioning',
+      title: 'Dual Daypart Positioning',
       detail:
-        'Separate afternoon calm (3 PM – 7 PM specialty coffee, matcha, bakery) from nocturnal energy (9 PM – 4 AM mains, mocktails, art & shisha) so every hour has a reason to visit.',
+        'Separate afternoon coffee calm (3:00 PM to 7:30 PM) from evening dining and lounge energy (8:30 PM to 4:00 AM).',
     },
     {
-      title: 'Cinematic Oxblood & Gold Feed Identity',
+      title: 'Distinctive Oxblood & Brass Feed',
       detail:
-        'Translate Mausqi Café’s distinctive Mughal arch, steam motif, and deep oxblood palette into unmistakable editorial reels and food photography that stand apart on Karachi feeds.',
+        'Extend Mausqi Café’s Mughal arch mark and deep oxblood palette consistently across every Reel cover and post.',
     },
     {
-      title: 'Hyperlocal Phase 8 Search & Maps Ownership',
+      title: 'Phase 8 Maps & Local Search Visibility',
       detail:
-        'Structure Google Business Profile, location tags, and review capture at the table so Mausqi ranks reliably for Phase 8 coffee, late-night dining, and group hangouts.',
+        'Structure Google Business Profile, location tags, and review capture so local diners find Street 1 effortlessly.',
     },
     {
-      title: 'Direct Table & Group Booking Funnel',
+      title: 'Direct DM & WhatsApp Booking Flow',
       detail:
-        'Pair Instagram Bio links and WhatsApp reservation quick-replies with geo-fenced Meta ads within 5 km of DHA Phase 8 to turn scrolling into seated covers.',
+        'Pair targeted local ads with fast Instagram DM and WhatsApp responses to convert attention into seated tables.',
     },
   ],
 } as const;
@@ -169,52 +187,52 @@ export const AUDIT_STRENGTHS = [
     title: 'Distinctive Brand Mark & Palette',
     evidence: 'Official @mausqicafe identity',
     detail:
-      'The Mughal ogee arch, rising steam ribbon, flared serif wordmark, and deep oxblood-ivory-caramel palette immediately signal heritage warmth and evening intimacy—far stronger than generic minimalist black-and-white cafés.',
+      'The Mughal arch, rising steam motif, serif wordmark, and oxblood and brass palette create immediate warmth and evening character.',
   },
   {
-    title: 'Strategic 3:00 PM – 4:00 AM Operating Window',
-    evidence: 'Verified listing hours',
+    title: '3:00 PM to 4:00 AM Operating Window',
+    evidence: 'Verified venue hours',
     detail:
-      'Staying open until 4:00 AM captures Karachi’s peak post-dinner, weekend, and late-night conversation economy—an 8-hour nocturnal window many specialty espresso bars close too early to monetise.',
+      'Staying open until 4:00 AM captures Karachi’s peak post dinner and late night lounge traffic that daytime cafés miss.',
   },
   {
-    title: 'Art-Filled Physical Experience & Multi-Category Menu',
-    evidence: 'Published venue positioning & menu mix',
+    title: 'Art Led Interior & Full Basket Menu',
+    evidence: 'Venue concept',
     detail:
-      'Combining an art-led interior with starters, burgers, pastas, steaks, rotating bakery, matcha, mocktails, and shisha allows higher average table spend per visit than coffee-only competitors.',
+      'Coffee, matcha, bakery, burgers, pastas, steaks, mocktails, and shisha support stronger average table spend per visit.',
   },
   {
-    title: 'Prime DHA Phase 8 Commercial Catchment',
-    evidence: 'Zulfiqar Street 1, 8-C Commercial',
+    title: 'DHA Phase 8 Commercial Catchment',
+    evidence: 'Zulfiqar Street 1, 8C',
     detail:
-      'Positioned inside Zulfiqar & Al Murtaza Commercial Area—Karachi’s fastest-growing dining corridor—with natural spillover from Phase 6, Phase 7, and Creek Vista residential zones.',
+      'Located inside Zulfiqar & Al Murtaza Commercial Area with natural spillover from Phases 6, 7, and Creek Vista.',
   },
 ] as const;
 
 export const AUDIT_OPPORTUNITIES = [
   {
-    title: 'Early-Stage Digital Footprint & Social Depth',
-    status: 'Verified Launch-Stage Gap',
+    title: 'Early Stage Social Archive',
+    status: 'Launch Stage Gap',
     detail:
-      'Launched in mid-December 2026, @mausqicafe is still building its foundational archive of dishes, interiors, shisha pairings, and guest atmosphere—meaning prospective diners evaluating the venue online lack visual reassurance before driving to Zulfiqar Street 1.',
+      'As a recently launched venue, @mausqicafe needs a consistent library of food, space, and atmosphere posts to build guest confidence.',
   },
   {
-    title: 'Absence of Dedicated Web Menu & Reservation Flow',
-    status: 'Requires Confirmation / Build Opportunity',
+    title: 'No Structured Inquiry & Reservation Path',
+    status: 'Conversion Gap',
     detail:
-      'Early diners currently rely on third-party directory snippets rather than an official Mausqi landing hub with scannable menu highlights, Google Maps pin, and one-tap WhatsApp table reservations.',
+      'Guests rely on Instagram DMs and phone calls; fast auto replies and WhatsApp links prevent lost group bookings.',
   },
   {
-    title: 'Local Search, Reviews & AI Discovery Foundations',
-    status: 'Verified Launch-Stage Gap',
+    title: 'Google Maps & Review Depth',
+    status: 'Discovery Gap',
     detail:
-      'New hospitality venues must intentionally seed Google Maps reviews, menu keywords ("matcha", "late night shisha DHA Phase 8", "steaks"), and structured listings so Google and AI assistants recommend Mausqi alongside older neighbours.',
+      'Building verified reviews, fresh venue photos, and accurate menu keywords strengthens visibility across Google Maps and local search.',
   },
   {
-    title: 'Daypart & Hero Product Storytelling',
-    status: 'Strategic Opportunity',
+    title: 'Focused Hero Storytelling',
+    status: 'Positioning Opportunity',
     detail:
-      'With a wide menu spanning coffee to steaks and shisha, creative communication needs structured hero pillars—elevating 3–4 signature dishes and drinks into shareable visual signatures guests order by name.',
+      'Organising content into clear daypart pillars helps diners immediately connect Mausqi with both afternoon coffee and late night dining.',
   },
 ] as const;
 
@@ -222,88 +240,88 @@ export const COMPETITORS: CompetitorProfile[] = [
   {
     name: 'Mondo Coffee Bar',
     area: 'Main Zulfiqar Avenue, DHA Phase 8',
-    category: 'High-Volume Specialty Coffee Strip Anchor',
+    category: 'High Volume Specialty Coffee Strip Anchor',
     positioning:
-      'Accessible, trend-forward iced coffee and frappe destination positioned prominently on Main Zulfiqar Avenue with late-night takeaway and group appeal.',
+      'Trend forward iced coffee and frappe destination on Main Zulfiqar Avenue with late night group appeal.',
     competitiveAdvantage:
-      'Strong avenue visibility, memorable signature sweet drinks (pistachio & lotus lattes), and established social momentum among younger DHA crowds.',
+      'Strong avenue visibility, signature sweet drinks, and brisk social momentum among younger DHA crowds.',
     marketOpportunity:
-      'High-turnover grab-and-go energy leaves less room for unhurried sit-down dinners, art atmosphere, or prolonged shisha & conversation nights.',
+      'High turnover grab and go vibe leaves clear space for an unhurried sit down dining and evening lounge destination.',
     rexCounterStrategy:
-      'Position Mausqi as the intimate late-night "sit, dine, and linger" sanctuary just off the main bustle—pairing visual matcha/espresso pours with full-course steaks, pastas, and evening lounge craft.',
+      'Position Mausqi as the intimate sit, dine, and linger sanctuary off the main bustle with full mains, mocktails, and late night warmth.',
   },
   {
     name: 'The Café Nook',
     area: '15th Street, Lane 2, Al Murtaza Commercial',
     category: '24/7 Casual Hangout & Games Café',
     positioning:
-      'Known as "the café that never sleeps," combining 24/7 access, board games, gaming corners, and comfort staples like parathas and maska buns.',
+      'Casual around the clock hangout built around board games, gaming corners, and comfort staples.',
     competitiveAdvantage:
-      'Clear 24/7 utility hook and nostalgic comfort identity that drives spontaneous late-night group sessions without requiring aesthetic dress-up.',
+      'Clear 24/7 convenience hook and relaxed group appeal requiring zero dress up.',
     marketOpportunity:
-      'Utility-focused casual vibe creates whitespace for an elevated, curated, art-driven hospitality experience suited for date nights, creative meetups, and refined dining.',
+      'Utility driven casual mood creates whitespace for a refined, art led hospitality venue built for elevated nights out.',
     rexCounterStrategy:
-      'Own the "elevated nocturnal third place" narrative—showcasing warm candlelight, curated playlists (echoing the Mausqi name), gourmet plating, and hosted acoustic/art evenings.',
+      'Own the curated evening third place with warm editorial art direction, elevated plating, and tasteful music driven ambience.',
   },
   {
     name: "Sou'l Coffee",
     area: '7 Commercial Zulfiqar Avenue, DHA Phase 8',
-    category: 'Community-Led Specialty Coffee Bar',
+    category: 'Community Led Specialty Coffee Bar',
     positioning:
-      'Quality-focused coffee brand activating local audiences through hands-on art, block-printing, and creative community workshops.',
+      'Coffee brand engaging local audiences through hands on creative workshops and community sessions.',
     competitiveAdvantage:
-      'Authentic grassroots community loyalty and cultural credibility beyond beverages alone.',
+      'Authentic grassroots loyalty and cultural appeal beyond drinks.',
     marketOpportunity:
-      'Primarily coffee-and-daytime workshop focused, without Mausqi’s full late-night kitchen, steak/pasta dinner menu, or 4 AM shisha lounge footprint.',
+      'Focused on daytime coffee and workshops without a full late night kitchen or 4:00 AM lounge window.',
     rexCounterStrategy:
-      'Launch curated "Mausqi Evenings"—pairing Mausqi’s art-filled walls with supper-club tastings, vinyl/acoustic sessions, and late-night creative gatherings.',
+      'Introduce curated Mausqi Evenings pairing art, acoustic sessions, and full evening dining to capture nocturnal culture.',
   },
   {
     name: 'Coffee Den',
-    area: 'Plot 68-C, Main Street 4, Zulfiqar Commercial',
-    category: 'Neighborhood Cozy Brew Spot',
+    area: 'Plot 68C, Main Street 4, Zulfiqar Commercial',
+    category: 'Neighbourhood Cozy Brew Spot',
     positioning:
-      'Calm, cozy specialty brew spot favoured by neighbourhood regulars seeking focused coffee quality and friendly service.',
+      'Calm specialty brew spot favoured by nearby regulars seeking consistent coffee quality.',
     competitiveAdvantage:
-      'Warm hospitality reputation and low-friction daily coffee habit among nearby Phase 8 residents.',
+      'Warm hospitality reputation and low friction daily coffee habits.',
     marketOpportunity:
-      'Quieter neighbourhood positioning lacks broad culinary range and nocturnal social energy.',
+      'Quiet neighbourhood scope lacks broad dining range and late night social energy.',
     rexCounterStrategy:
-      'Capture the afternoon remote-worker & resident crowd (3 PM – 7 PM) with rotating bakery + matcha pairings, then seamlessly transition feeds into late-night dining energy.',
+      'Win afternoon coffee regulars with calm daylight posts while powering weekend tables through evening dining campaigns.',
   },
   {
     name: "Auntie Munaver's & Ella's",
     area: 'Al Murtaza & Zulfiqar Commercial, DHA Phase 8',
     category: 'Artisanal Desserts & Boutique Café Peers',
     positioning:
-      'Aesthetic dessert and boutique café destinations anchored by hero sweets (Tres Leches, mousse cakes) and refined afternoon-evening presentation.',
+      'Boutique dessert and café stops anchored by signature sweets and polished presentation.',
     competitiveAdvantage:
-      'Instant visual craving triggers and celebratory dessert gifting / dine-in impulse.',
+      'Strong craving triggers and celebratory dessert footfall.',
     marketOpportunity:
-      'Dessert-first or daytime-skewed menus don’t hold a table from 9 PM to 3 AM for savoury mains, mocktails, and shisha.',
+      'Dessert forward menus do not anchor full savoury dinner and lounge groups past midnight.',
     rexCounterStrategy:
-      'Turn Mausqi’s rotating bakery items and signature desserts into the finishing ritual of a full evening—filmed with dramatic macro dessert & pour reels.',
+      'Frame Mausqi’s rotating bakery and desserts as the natural finish to a full evening of dining and conversation.',
   },
 ];
 
 export const UNFAIR_ADVANTAGES = [
   {
     index: '01',
-    title: 'The "Mauseeqi" Sensory Identity',
+    title: 'Sensory Heritage Identity',
     summary:
-      'No competitor on Zulfiqar Street owns the intersection of rhythm, art walls, culinary craft, and deep oxblood warmth. Mausqi can feel like a curated nocturnal salon rather than a generic glass-and-concrete coffee box.',
+      'Oxblood, brass, art walls, and music rooted branding set Mausqi apart from generic minimalist cafés.',
   },
   {
     index: '02',
-    title: 'Full-Basket Table Economics (3 PM – 4 AM)',
+    title: 'Full Basket Economics',
     summary:
-      'Because guests can pair ceremonial matcha or mocktails with steaks, burgers, pastas, bakery, and shisha, every incremental seated table yields multiple revenue touchpoints across 13 daily operating hours.',
+      'Thirteen daily hours combining coffee, full mains, bakery, mocktails, and shisha lift revenue per table.',
   },
   {
     index: '03',
-    title: 'First-Mover Brand Equity in a Growing Strip',
+    title: 'Early Authority on Street 1',
     summary:
-      'Establishing sharp visual, local-SEO, and creator authority within the first 90 days post-launch cements Mausqi Café as a Phase 8 staple before new entrants crowd Zulfiqar Street 1.',
+      'Consistent social proof and Maps ownership establish Mausqi early inside a fast growing Phase 8 strip.',
   },
 ] as const;
 
@@ -311,364 +329,345 @@ export const GROWTH_STATIONS: GrowthStation[] = [
   {
     id: 'brand-positioning',
     index: '01',
-    name: 'Brand Narrative & Menu Positioning',
+    name: 'Brand Narrative & Positioning',
     shortLabel: 'Brand Narrative',
     category: 'demand',
     categoryLabel: 'Demand & Awareness',
     problemSolved:
-      'Prevents Mausqi’s diverse menu (coffee, steaks, bakery, shisha) from feeling unfocused by organising the brand around two clear rituals: Afternoon Craft and Nocturnal Lounge.',
+      'Prevents a broad menu from feeling unfocused by structuring communication around Afternoon Craft and Evening Lounge.',
     executionStrategy:
-      'Define Mausqi’s visual tone, oxblood-and-ivory grid rules, hero dish hierarchy, and signature hospitality vocabulary ("Conversations After Dusk").',
-    monthlyActivities: [
-      'Monthly campaign theme & hero dish/drink spotlight calendar',
-      'Menu storytelling copywriting for Reels, captions, and highlights',
-      'Brand consistency QA across story templates, signage & digital touchpoints',
+      'Maintain a cohesive oxblood, parchment, and brass tone across highlights, posts, and local touchpoints.',
+    includedActivities: [
+      'Monthly campaign theme & hero focus calendar',
+      'Copywriting & brand voice direction across social',
+      'Visual grid consistency & highlight system',
     ],
     commercialContribution:
-      'Builds instant brand recall in DHA Phase 8 so guests choose Mausqi intentionally rather than stumbling in by chance.',
-    kpis: ['Profile-to-Map Tap Rate', 'Branded Search Volume', 'Hero Dish Order Mix'],
+      'Builds instant recall in DHA Phase 8 so guests pick Mausqi intentionally.',
+    kpis: ['Profile Visits', 'Branded Searches', 'Save Rate'],
     angleDeg: -90,
     ring: 'inner',
   },
   {
     id: 'content-production',
     index: '02',
-    name: 'On-Site Culinary & Atmosphere Production',
-    shortLabel: 'Studio Production',
+    name: 'On Site Production',
+    shortLabel: 'Production',
     category: 'content',
     categoryLabel: 'Content & Creative',
     problemSolved:
-      'Eliminates reliance on phone snapshots or stock aesthetics that fail to convey the warmth of Mausqi’s art walls, plating, and late-night ambience.',
+      'Replaces inconsistent phone captures with studio lit, colour graded visuals that reflect the real room.',
     executionStrategy:
-      'Conduct structured monthly on-site shoots inside Mausqi Café using cinema lighting—capturing dusk-to-night mood, slow-motion pours, sizzling mains, and guest energy.',
-    monthlyActivities: [
-      '2 dedicated on-site production sessions per month (afternoon + late-night lighting)',
-      '8–10 vertical 4K Reels (matcha pours, steak sizzle, bakery reveals, shisha ambience)',
-      '25+ colour-graded editorial stills for feed carousels, ads, and Google Maps',
+      'Two planned on site shoots every month covering afternoon daylight and evening warm ambience.',
+    includedActivities: [
+      '2 dedicated on site shoot sessions per month',
+      'Production & editing of 12 vertical Reels',
+      'Photography & design for 8 Static / Carousel Posts',
     ],
     commercialContribution:
-      'Creates sensory craving before a diner leaves home—directly lifting save, share, and weekend table inquiry rates.',
-    kpis: ['Reel Watch-Through Rate', 'Post Saves & Shares', 'Creative CTR on Ads'],
+      'Shows the genuine atmosphere and menu quality before a guest drives over.',
+    kpis: ['Watch Retention', 'Saves & Shares', 'Ad Creative CTR'],
     angleDeg: -45,
     ring: 'outer',
   },
   {
     id: 'social-management',
     index: '03',
-    name: 'Instagram & TikTok Rhythm Management',
-    shortLabel: 'Social Rhythm',
+    name: 'Social Media Management',
+    shortLabel: 'Social Media',
     category: 'content',
     categoryLabel: 'Content & Creative',
     problemSolved:
-      'Closes the launch-stage quietness on @mausqicafe by turning Instagram and TikTok into a living daily window into the café from 3 PM to 4 AM.',
+      'Turns @mausqicafe into an active daily window into the venue across Instagram and TikTok.',
     executionStrategy:
-      'Publish an intentional cadence of 4–5 feed posts/reels weekly plus daily story sequences timed to Karachi’s evening decision windows (4 PM coffee & 9 PM dinner).',
-    monthlyActivities: [
-      '16–20 scheduled feed posts & Reels per month across Instagram & TikTok',
-      'Daily interactive Stories (fresh bakery drops, acoustic nights, late-night table mood)',
-      'Structured Highlights (Menu, Location Pin, Ambience, Community, Hours)',
+      'Structured publishing cadence timed around Karachi’s afternoon coffee and late night dining decision windows.',
+    includedActivities: [
+      '12 Reels & 8 Static / Carousel Posts scheduled monthly',
+      'Daily Stories covering hours, ambience & highlights',
+      'Community reply handling & Highlight updates',
     ],
     commercialContribution:
-      'Keeps Mausqi top-of-mind inside DHA group chats whenever friends ask "Where should we go tonight?"',
-    kpis: ['Non-Follower Reach', 'Weekly Profile Visits', 'DM Inquiry Volume'],
+      'Keeps Mausqi top of mind inside local friend groups deciding where to go.',
+    kpis: ['Non Follower Reach', 'Engagement Rate', 'DM Inquiries'],
     angleDeg: 0,
     ring: 'inner',
   },
   {
     id: 'paid-acquisition',
     index: '04',
-    name: 'Hyperlocal Phase 8 Performance Ads',
-    shortLabel: 'Hyperlocal Ads',
+    name: 'Hyperlocal Paid Media',
+    shortLabel: 'Paid Ads',
     category: 'demand',
     categoryLabel: 'Demand & Awareness',
     problemSolved:
-      'Overcomes the natural limitation of Zulfiqar Street 1 (slightly tucked off Main Zulfiqar Ave) by placing Mausqi directly in front of nearby DHA/Clifton phones.',
+      'Places Mausqi directly in front of nearby DHA and Clifton diners even when tucked off Main Zulfiqar Avenue.',
     executionStrategy:
-      'Run geo-fenced Meta (Instagram/Facebook) & TikTok campaigns within a 3–8 km radius of DHA Phase 8, segmented by afternoon coffee/work vs. post-9 PM dining & shisha audiences.',
-    monthlyActivities: [
-      'Radius-targeted Reel campaigns (DHA Phases 5–8, Clifton, Creek Vista)',
-      'Time-dayparted ad delivery peaking 2 PM – 5 PM and 8 PM – 1 AM',
-      'Retargeting sequences for video viewers & Instagram profile engagers',
+      'Geofenced Meta and TikTok campaigns segmented by afternoon coffee and late night dining hours.',
+    includedActivities: [
+      'Radius targeted local campaigns across DHA Phases 5 to 8 & Clifton',
+      'Dayparted delivery aligned to peak decision hours',
+      'Retargeting for video viewers & profile engagers',
     ],
     commercialContribution:
-      'Generates predictable weekly footfall and weekend reservation inquiries at transparent cost per conversation.',
-    kpis: ['Cost Per WhatsApp / DM Lead', 'Local Reach Frequency', 'Weekend Footfall Lift'],
+      'Generates steady local reach and direct table inquiries at measurable cost.',
+    kpis: ['Cost Per Inquiry', 'Local Frequency', 'Message Volume'],
     angleDeg: 45,
     ring: 'outer',
   },
   {
     id: 'local-seo-gbp',
     index: '05',
-    name: 'Google Maps, Local SEO & AI Search',
-    shortLabel: 'Local SEO & Maps',
+    name: 'Google Maps & Local SEO',
+    shortLabel: 'Maps & SEO',
     category: 'discovery',
     categoryLabel: 'Trust & Discovery',
     problemSolved:
-      'Ensures high-intent searchers typing "late night café DHA Phase 8", "matcha Karachi", or "shisha Zulfiqar Commercial" find an authoritative, verified Mausqi listing.',
+      'Ensures high intent searchers looking for late night cafés or dining in DHA Phase 8 find accurate details.',
     executionStrategy:
-      'Optimise Google Business Profile categories, menu items, attributes, photo cadence, and structured local citations for Google Maps and AI search assistants (GEO/AIO).',
-    monthlyActivities: [
-      'Google Business Profile category, attribute, and 3 PM – 4 AM hours governance',
-      'Weekly geo-tagged dish & interior photo uploads + Google Posts',
-      'Table QR / bill-folder review prompt system + 24-hour owner reply templates',
+      'Optimise Google Business Profile categories, menu terms, verified hours, photos, and review workflows.',
+    includedActivities: [
+      'Google Business Profile setup & ongoing updates',
+      'Fresh geotagged venue photo uploads',
+      'QR review prompt system & owner response guidance',
     ],
     commercialContribution:
-      'Captures zero-ad-cost, ready-to-drive guests already searching for a table nearby.',
-    kpis: ['Google Maps Direction Requests', 'Call & Website Taps', 'Verified Review Velocity'],
+      'Captures ready to visit local diners actively searching on Google Maps.',
+    kpis: ['Direction Requests', 'Call Taps', 'Review Growth'],
     angleDeg: 90,
     ring: 'inner',
   },
   {
     id: 'conversion-funnel',
     index: '06',
-    name: 'Digital Menu, Web Hub & WhatsApp Booking',
-    shortLabel: 'Conversion Hub',
+    name: 'Instagram DM & WhatsApp Booking',
+    shortLabel: 'Booking Flow',
     category: 'conversion',
     categoryLabel: 'Conversion & Retention',
     problemSolved:
-      'Removes friction when groups want to check prices, locate Street 1, or book a table for 6+ guests at midnight without waiting on unreturned DMs.',
+      'Eliminates lost group bookings caused by slow DM responses or missing location details.',
     executionStrategy:
-      'Deploy a fast mobile bio-link & menu micro-site paired with automated Instagram DM & WhatsApp quick-replies (Location Pin, Menu PDF, Table Hold).',
-    monthlyActivities: [
-      'Mobile-first Mausqi Menu & Location hub maintained with seasonal updates',
-      'Instagram DM auto-responders for "Menu", "Location", and "Reservation"',
-      'WhatsApp Business catalogue, greeting flow & group-booking quick actions',
+      'Set up streamlined Instagram bio navigation, automated DM triggers, and WhatsApp reservation quick replies.',
+    includedActivities: [
+      'Instagram DM quick replies for Menu, Location & Table Hold',
+      'WhatsApp Business profile, greeting flow & pinned map link',
+      'Clean bio link structure direct to WhatsApp & Maps',
     ],
     commercialContribution:
-      'Converts curious social traffic into confirmed seated tables and reduces front-of-house phone friction.',
-    kpis: ['Bio-Link Click-Through Rate', 'WhatsApp Booking Taps', 'DM Response Time'],
+      'Converts curious social traffic into confirmed seated tables quickly.',
+    kpis: ['WhatsApp Taps', 'Response Speed', 'Table Confirmations'],
     angleDeg: 135,
     ring: 'outer',
   },
   {
     id: 'creators-community',
     index: '07',
-    name: 'Curated Tastings, Art & Creator Nights',
-    shortLabel: 'Creator & Art Nights',
+    name: 'Creator Tastings & Community',
+    shortLabel: 'Creators',
     category: 'discovery',
     categoryLabel: 'Trust & Discovery',
     problemSolved:
-      'Builds authentic word-of-mouth credibility in Karachi without wasting budget on mismatched mega-influencers who only post once and never bring real diners.',
+      'Builds credible Karachi word of mouth without wasting budget on mismatched mass influencers.',
     executionStrategy:
-      'Host intimate micro-creator tasting tables (food critics, DHA lifestyle creators, local artists & acoustic musicians) tied directly to Mausqi’s art-filled room.',
-    monthlyActivities: [
-      '1 curated micro-creator tasting evening per month (6–8 vetted Karachi voices)',
-      'Collaboration calendar with local visual artists / acoustic sets for mid-week lift',
-      'UGC amplification rights for organic & paid social proof',
+      'Coordinate intimate micro creator tastings and cultural collaborations aligned with Mausqi’s art led room.',
+    includedActivities: [
+      'Vetted Karachi food & lifestyle creator outreach',
+      'Coordination of tasting nights & creative collaborations',
+      'UGC reposting & paid amplification rights',
     ],
     commercialContribution:
-      'Transforms quiet Tuesday/Wednesday nights into cultural buzz and floods local Karachi feeds with peer recommendations.',
-    kpis: ['Creator UGC Story Reach', 'Mid-Week Table Occupancy', 'Organic Tags & Mentions'],
+      'Strengthens local social proof and drives authentic weekend and mid week discovery.',
+    kpis: ['Creator Mentions', 'Local UGC Reach', 'Mid Week Lift'],
     angleDeg: 180,
     ring: 'inner',
   },
   {
     id: 'analytics-retention',
     index: '08',
-    name: 'Commercial Reporting & Repeat Guest Loop',
-    shortLabel: 'Analytics & Retention',
+    name: 'Reporting & Guest Retention',
+    shortLabel: 'Reporting',
     category: 'conversion',
     categoryLabel: 'Conversion & Retention',
     problemSolved:
-      'Connects digital views to actual business outcomes—which dishes drove covers, which hours need filling, and how first-time guests turn into regulars.',
+      'Ties marketing output to clear commercial signals rather than vanity likes.',
     executionStrategy:
-      'Deliver monthly executive commercial reviews alongside low-friction repeat incentives (afternoon coffee loyalty, birthday table packages, seasonal drops).',
-    monthlyActivities: [
-      'Monthly Rex Media Commercial Growth Report (reach, map taps, leads, hero items)',
-      'POS / kitchen feedback sync to promote high-margin dishes & quiet dayparts',
-      'Seasonal & festive drop campaigns (winter warmers, weekend specials, Ramadan)',
+      'Deliver concise monthly growth reviews alongside seasonal hooks and repeat visit prompts.',
+    includedActivities: [
+      'Monthly performance summary (reach, Maps taps, ad leads)',
+      'Content & audience optimization based on real results',
+      'Seasonal campaign planning & repeat visit incentives',
     ],
     commercialContribution:
-      'Protects marketing ROI by reallocating creative and ad spend strictly toward what fills tables profitably.',
-    kpis: ['Repeat Guest Indicators', 'Margin-Weighted Dish Growth', 'Monthly Review Cadence'],
+      'Focuses creative and ad spend strictly on what brings tables back.',
+    kpis: ['Repeat Signals', 'Lead Cost Trend', 'Monthly Review'],
     angleDeg: 225,
     ring: 'outer',
   },
 ];
 
-export const SERVICE_ALLOCATIONS: ServiceAllocation[] = [
+export const PACKAGE_INCLUSIONS: PackageInclusion[] = [
   {
-    id: 'alloc-1',
+    id: 'inc-1',
     index: '01',
-    name: 'Brand Narrative & Creative Direction',
-    sharePercent: 12,
-    deliverableSummary: 'Monthly campaign angles, menu hierarchy & visual art direction',
+    name: '12 Vertical Reels Every Month',
+    detail: 'Concept, on site capture, warm editorial grade, and final social cuts.',
   },
   {
-    id: 'alloc-2',
+    id: 'inc-2',
     index: '02',
-    name: 'On-Site Photography & 4K Reel Production',
-    sharePercent: 24,
-    deliverableSummary: '2 monthly shoots at Mausqi Café, 8–10 Reels & 25+ graded stills',
+    name: '8 Static / Carousel Posts Every Month',
+    detail: 'Brand aligned photography, menu highlights, and editorial graphic layouts.',
   },
   {
-    id: 'alloc-3',
+    id: 'inc-3',
     index: '03',
-    name: 'Social Media & Community Management',
-    sharePercent: 16,
-    deliverableSummary: '16–20 posts/month across IG & TikTok, daily stories & comment care',
+    name: '2 On Site Production Sessions',
+    detail: 'Scheduled inside Mausqi Café across afternoon and evening lighting windows.',
   },
   {
-    id: 'alloc-4',
+    id: 'inc-4',
     index: '04',
-    name: 'Hyperlocal Paid Media Management',
-    sharePercent: 14,
-    deliverableSummary: 'Meta & TikTok geo-fenced DHA Phase 8 campaigns & retargeting',
+    name: 'Full Social Media & Story Management',
+    detail: 'Scheduling, copywriting, Highlights curation, and daily Stories across IG & TikTok.',
   },
   {
-    id: 'alloc-5',
+    id: 'inc-5',
     index: '05',
-    name: 'Google Business Profile, Local SEO & GEO',
-    sharePercent: 10,
-    deliverableSummary: 'Maps ranking optimisation, weekly updates & review velocity workflow',
+    name: 'Hyperlocal Paid Media Management',
+    detail: 'Campaign setup, DHA Phase 8 targeting, retargeting, and optimisation on Meta & TikTok.',
   },
   {
-    id: 'alloc-6',
+    id: 'inc-6',
     index: '06',
-    name: 'Web Menu Hub & WhatsApp/DM Automation',
-    sharePercent: 10,
-    deliverableSummary: 'Interactive bio-hub, digital menu page & instant reservation replies',
+    name: 'Google Maps & Local SEO Governance',
+    detail: 'Profile optimisation, fresh photo cadence, and table QR review prompts.',
   },
   {
-    id: 'alloc-7',
+    id: 'inc-7',
     index: '07',
-    name: 'Creator Tastings & Cultural Collaborations',
-    sharePercent: 8,
-    deliverableSummary: 'Vetted Karachi micro-creator coordination & art/acoustic night concepts',
+    name: 'Instagram DM & WhatsApp Booking Setup',
+    detail: 'Instant keyword replies for menu, Google Maps pin, and table reservations.',
   },
   {
-    id: 'alloc-8',
+    id: 'inc-8',
     index: '08',
-    name: 'Analytics, Tracking & Monthly Growth Review',
-    sharePercent: 6,
-    deliverableSummary: 'Executive commercial report linking digital discovery to table covers',
-  },
-];
-
-export const OPTIONAL_ADDONS: OptionalAddOn[] = [
-  {
-    id: 'addon-web-site',
-    title: 'Bespoke Mausqi Café Flagship Website & Online Menu',
-    cadence: 'One-Time Build',
-    pricePkr: 135000,
-    description:
-      'Custom responsive web presence on mausqicafe.pk with interactive category menu, art gallery story, embedded Google Maps pin, and direct WhatsApp table booking.',
-    recommendedFor: 'Establishing permanent search & AI authority beyond social feeds',
-  },
-  {
-    id: 'addon-influencer-fund',
-    title: 'Managed Creator Tasting Table Hosting & Seeding',
-    cadence: 'Monthly Optional',
-    pricePkr: 45000,
-    description:
-      'Structured monthly coordination of 6–8 vetted Karachi food & lifestyle creators, briefing packs, usage rights, and boosted whitelisting setup.',
-    recommendedFor: 'Accelerating Phase 8 social proof in Months 1–2',
-  },
-  {
-    id: 'addon-table-collateral',
-    title: 'Physical-to-Digital Table Collateral Pack',
-    cadence: 'One-Time Design & Print Prep',
-    pricePkr: 35000,
-    description:
-      'Designed oxblood-and-brass QR coasters, Google Review bill-folder cards, and NFC tap stands synced to the digital menu and review funnel.',
-    recommendedFor: 'Turning every dine-in table into Google Maps reviews & IG follows',
+    name: 'Creator Coordination & Monthly Reporting',
+    detail: 'Local micro creator tasting outreach plus concise monthly commercial reporting.',
   },
 ];
 
 export const DISCOVERY_JOURNEY_STEPS = [
   {
     step: '01',
-    channel: 'Google Maps & AI Discovery',
-    trigger: '"Late night café DHA Phase 8" / "Coffee near Zulfiqar Commercial"',
-    frictionToday: 'New mid-December launch means minimal photo volume, unseeded reviews, and thin keyword signals.',
-    rexIntervention: 'Optimised Google Business Profile, category depth (Café · Lounge · Restaurant), weekly geo-tagged dish photos, and bill-folder QR review capture.',
+    channel: 'Google Maps & Local Search',
+    trigger: 'Guest searches late night cafés in DHA Phase 8',
+    frictionToday: 'Limited photo volume, sparse reviews, and incomplete local profile signals.',
+    rexIntervention: 'Optimised Google Business Profile, accurate hours, weekly photo updates, and QR review cards.',
   },
   {
     step: '02',
-    channel: 'Instagram & TikTok Evaluation',
-    trigger: 'Diner clicks @mausqicafe to check vibe, seating, and menu before driving over.',
-    frictionToday: 'Prospective guests need instant clarity on what Mausqi looks like at night, what the food tastes like, and parking/street access.',
-    rexIntervention: 'Pinned Highlights (Ambience, Menu, Street 1 Pin, Hours 3 PM – 4 AM) plus cinema-lit reels showing matcha, steaks, bakery, and shisha rituals.',
+    channel: 'Instagram & TikTok Check',
+    trigger: 'Diner taps @mausqicafe to verify mood and menu',
+    frictionToday: 'New page needs stronger visual depth showing both afternoon and evening energy.',
+    rexIntervention: 'Structured Highlights (Menu, Location Pin, Hours, Ambience) plus 12 Reels & 8 Static / Carousel Posts monthly.',
   },
   {
     step: '03',
-    channel: 'Menu & Table Decision',
-    trigger: 'Group of 4–6 checks pricing and confirms late-night seating availability.',
-    frictionToday: 'Slow DM replies or missing digital menu leads groups to fall back to familiar main-avenue alternatives.',
-    rexIntervention: 'Instant Instagram DM keyword triggers + mobile web menu link + one-tap WhatsApp reservation confirmation with exact Google Maps pin.',
+    channel: 'Fast Table Inquiry',
+    trigger: 'Group confirms seating and exact Zulfiqar Street 1 location',
+    frictionToday: 'Slow manual DM replies push groups toward familiar main avenue spots.',
+    rexIntervention: 'Automated Instagram DM triggers and one tap WhatsApp reservation links with exact Google Maps pin.',
   },
   {
     step: '04',
-    channel: 'In-Venue Experience & Repeat Loop',
-    trigger: 'Guest finishes dessert, coffee, or shisha between 10 PM and 3 AM.',
-    frictionToday: 'Warm visit ends at the bill with no structured nudge to leave a review, tag the café, or return on a weekday afternoon.',
-    rexIntervention: 'Branded QR review card inside the bill presenter + afternoon loyalty story drops & monthly community/art evenings.',
+    channel: 'Review & Repeat Loop',
+    trigger: 'Guest wraps up dining or lounge visit',
+    frictionToday: 'Visit ends without a prompt to review, tag, or plan a return visit.',
+    rexIntervention: 'Table QR review prompt, story reposting, and curated seasonal evening hooks.',
+  },
+] as const;
+
+export const CONTENT_DELIVERABLES = [
+  {
+    metric: '12',
+    label: 'Reels / Month',
+    detail: 'Filmed on site, colour graded, and formatted for Instagram & TikTok.',
+  },
+  {
+    metric: '08',
+    label: 'Static / Carousel Posts',
+    detail: 'Editorial menu features, atmosphere frames, and brand storytelling.',
+  },
+  {
+    metric: '02',
+    label: 'On Site Shoots',
+    detail: 'Split across afternoon daylight and warm evening lighting inside Mausqi Café.',
+  },
+  {
+    metric: 'Daily',
+    label: 'Stories & Care',
+    detail: 'Active story presence, Highlight maintenance, and timely DM routing.',
   },
 ] as const;
 
 export const CONTENT_PILLARS = [
   {
     index: '01',
-    pillar: 'After-Hours Table Craft',
-    daypart: '9:00 PM – 4:00 AM',
-    format: 'Cinema Reels · Macro Food & Flame',
-    objective: 'Position Mausqi as a serious late-night dining destination—showcasing smashed burgers, wood-seared steaks, creamy pastas, and mocktail garnishes under moody warm light.',
+    pillar: 'Evening Dining & Lounge',
+    daypart: '8:30 PM to 4:00 AM',
+    objective: 'Build destination demand for late night dining, hospitality, and atmosphere.',
   },
   {
     index: '02',
-    pillar: 'The Afternoon Pour & Matcha Ritual',
-    daypart: '3:00 PM – 7:30 PM',
-    format: 'ASMR Pours · Rotating Bakery Drops',
-    objective: 'Fill early operating hours by attracting remote workers, coffee purists, and DHA residents for espresso, iced ceremonial matcha, and fresh counter pastries.',
+    pillar: 'Afternoon Coffee & Bakery',
+    daypart: '3:00 PM to 7:30 PM',
+    objective: 'Grow early daypart footfall among nearby residents and remote workers.',
   },
   {
     index: '03',
-    pillar: 'Art Walls & Unhurried Conversations',
-    daypart: 'All Evening',
-    format: 'Editorial Carousels · Ambient Soundscapes',
-    objective: 'Spotlight the curated art-filled interior, warm lighting, and signature shisha service as an intimate cultural third place rather than a noisy fast-food stop.',
+    pillar: 'Space, Art & Identity',
+    daypart: 'Brand Anchor',
+    objective: 'Highlight the curated interior and warm oxblood aesthetic that sets Mausqi apart.',
   },
   {
     index: '04',
-    pillar: 'Mausqi Evenings & Guest Stories',
-    daypart: 'Weekly Culture',
-    format: 'Creator POV · Acoustic & Supper Nights',
-    objective: 'Feature real Karachi creatives, acoustic musicians, and tasting tables so social proof feels earned, local, and culturally resonant.',
+    pillar: 'Community & Culture',
+    daypart: 'Social Proof',
+    objective: 'Feature real guests, creator tastings, and intimate evening gatherings.',
   },
 ] as const;
 
 export const ROADMAP_PHASES = [
   {
-    month: 'Month 01',
-    title: 'Foundation, Shoot & Local Search Ignition',
-    focus: 'Build the visual archive & fix every discovery leak before scaling paid spend.',
+    phase: 'Phase 01',
+    title: 'Foundation & Brand Alignment',
+    focus: 'Establish visual quality, search accuracy, and frictionless booking before scaling reach.',
     milestones: [
-      'Brand narrative alignment & hero menu selection with Mausqi founders',
-      '2 full on-site production shoots (Afternoon Matcha/Bakery + Midnight Dining/Shisha)',
-      'Google Business Profile overhaul, exact Zulfiqar St 1 pin verification & QR review cards',
-      'Instagram bio-hub, Story Highlights architecture & WhatsApp booking quick-replies live',
+      'Brand voice, visual grid direction, and hero menu priorities',
+      'On site production sessions covering both dayparts',
+      'Google Business Profile optimisation and Zulfiqar Street 1 pin verification',
+      'Instagram Highlights, DM auto replies, and WhatsApp booking setup',
     ],
   },
   {
-    month: 'Month 02',
-    title: 'Hyperlocal Phase 8 Capture & Creator Tastings',
-    focus: 'Put Mausqi Café in front of high-intent diners across DHA Phases 5–8 and Clifton.',
+    phase: 'Phase 02',
+    title: 'Local Reach & Demand Capture',
+    focus: 'Put Mausqi Café consistently in front of DHA Phase 8 and Clifton diners.',
     milestones: [
-      'Launch dayparted Meta & TikTok geo-fenced ads (3 PM coffee vs. 9 PM dining/shisha)',
-      'Host first vetted Karachi micro-creator tasting table inside Mausqi Café',
-      'Roll out consistent 4–5x weekly Reel & Carousel cadence on IG & TikTok',
-      'First 30-day commercial review comparing ad engagement, Maps taps & table inquiries',
+      'Steady cadence of 12 Reels and 8 Static / Carousel Posts',
+      'Geofenced Meta and TikTok campaigns focused on nearby dining radii',
+      'Curated micro creator tasting table coordination',
+      'Initial performance review refining top audiences and hooks',
     ],
   },
   {
-    month: 'Month 03',
-    title: 'Community Ownership & Repeat Habit Engine',
-    focus: 'Convert first-time visitors into weekly regulars & strengthen mid-week occupancy.',
+    phase: 'Phase 03',
+    title: 'Community & Repeat Momentum',
+    focus: 'Turn first time visitors into regular guests and strengthen mid week demand.',
     milestones: [
-      'Launch recurring mid-week "Mausqi Evenings" (art/acoustic/curated supper hooks)',
-      'Double down on winning hero dishes & high-ROAS Reel formats identified in Month 2',
-      'Expand local SEO / AI discovery footprint with menu-specific content & review velocity',
-      '90-day executive growth audit & Quarter 2 scaling roadmap',
+      'Recurring evening cultural and art led gathering themes',
+      'Retargeting sequences for repeat visits and group reservations',
+      'Sustained Google Maps review velocity and seasonal campaign drops',
+      'Ongoing commercial optimisation tied to real venue demand',
     ],
   },
 ] as const;
@@ -683,46 +682,13 @@ export function filterGrowthStations(
   return stations.filter((station) => station.category === category);
 }
 
-export function calculateInvestment(
-  baseRetainerPkr: number,
-  durationMonths: number,
-  selectedAddOnIds: string[],
-  addOns: OptionalAddOn[]
-): {
-  monthlyRetainerPkr: number;
-  termRetainerTotalPkr: number;
-  oneTimeAddOnsPkr: number;
-  monthlyAddOnsPkr: number;
-  effectiveMonthlyPkr: number;
-  totalSprintPkr: number;
-} {
-  const selected = addOns.filter((item) => selectedAddOnIds.includes(item.id));
-  const oneTimeAddOnsPkr = selected
-    .filter((item) => item.cadence.toLowerCase().includes('one-time'))
-    .reduce((sum, item) => sum + item.pricePkr, 0);
-  const monthlyAddOnsPkr = selected
-    .filter((item) => item.cadence.toLowerCase().includes('monthly'))
-    .reduce((sum, item) => sum + item.pricePkr, 0);
-
-  const effectiveMonthlyPkr = baseRetainerPkr + monthlyAddOnsPkr;
-  const termRetainerTotalPkr = baseRetainerPkr * durationMonths;
-  const totalSprintPkr = effectiveMonthlyPkr * durationMonths + oneTimeAddOnsPkr;
-
-  return {
-    monthlyRetainerPkr: baseRetainerPkr,
-    termRetainerTotalPkr,
-    oneTimeAddOnsPkr,
-    monthlyAddOnsPkr,
-    effectiveMonthlyPkr,
-    totalSprintPkr,
-  };
-}
-
 export function formatPkr(amount: number): string {
   return `PKR ${amount.toLocaleString('en-US')}`;
 }
 
-export function validateBookingForm(values: BookingFormValues): Partial<Record<keyof BookingFormValues, string>> {
+export function validateBookingForm(
+  values: BookingFormValues
+): Partial<Record<keyof BookingFormValues, string>> {
   const errors: Partial<Record<keyof BookingFormValues, string>> = {};
   if (!values.name.trim() || values.name.trim().length < 2) {
     errors.name = 'Please enter your name.';
@@ -732,7 +698,7 @@ export function validateBookingForm(values: BookingFormValues): Partial<Record<k
   }
   const cleanPhone = values.phone.replace(/[\s\-()]/g, '');
   if (!cleanPhone || !/^\+?\d{9,15}$/.test(cleanPhone)) {
-    errors.phone = 'Enter a valid WhatsApp or phone number (9–15 digits).';
+    errors.phone = 'Enter a valid WhatsApp or phone number (9 to 15 digits).';
   }
   if (!values.preferredSlot.trim()) {
     errors.preferredSlot = 'Select a preferred review slot.';

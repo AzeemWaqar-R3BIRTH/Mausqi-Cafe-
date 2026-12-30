@@ -102,10 +102,10 @@ export const ChapterFourExplorer: React.FC = () => {
         <div className="flex flex-col justify-between gap-6 border-b border-[#41090C]/15 pb-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#A87235]">
-              Chapter 04 · The Eight-Layer Growth Architecture
+              Chapter 04 · The Eight Layer Growth Architecture
             </p>
             <h2 className="mt-2 font-display text-4xl font-semibold tracking-tight text-[#41090C] sm:text-5xl">
-              An Interconnected Hospitality Flywheel—Not Eight Disconnected Services
+              An Interconnected Hospitality Flywheel, Not Eight Disconnected Services
             </h2>
           </div>
 
@@ -403,10 +403,10 @@ export const ChapterFourExplorer: React.FC = () => {
 
                 <div>
                   <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B494B]">
-                    Monthly Activities
+                    Included Scope
                   </h4>
                   <ul className="mt-2 space-y-1.5 text-sm text-[#290709]">
-                    {activeStation.monthlyActivities.map((act) => (
+                    {activeStation.includedActivities.map((act) => (
                       <li key={act} className="flex items-start gap-2.5">
                         <span
                           aria-hidden="true"

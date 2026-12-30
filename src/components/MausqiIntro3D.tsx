@@ -174,9 +174,13 @@ export const MausqiIntro3D: React.FC<MausqiIntro3DProps> = ({ onComplete }) => {
 
     const width = mountEl.clientWidth || window.innerWidth;
     const height = mountEl.clientHeight || window.innerHeight;
-    camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
-    camera.position.set(0, 1.45, 7.1);
-    camera.lookAt(0, 0.72, 0);
+    const aspect = width / Math.max(1, height);
+    const baseCamZ = aspect < 0.78 ? 8.8 : aspect < 1.1 ? 7.2 : 6.1;
+    const baseCamY = 1.65;
+    const lookTargetY = 1.48;
+    camera = new THREE.PerspectiveCamera(38, aspect, 0.1, 60);
+    camera.position.set(0, baseCamY, baseCamZ);
+    camera.lookAt(0, lookTargetY, 0);
 
     // Three-point warm/cool studio lighting
     const hemiLight = new THREE.HemisphereLight('#8CA4C4', '#2A0709', 0.8);
@@ -530,13 +534,20 @@ export const MausqiIntro3D: React.FC<MausqiIntro3DProps> = ({ onComplete }) => {
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
+    let camZ = baseCamZ;
+
     const onResize = () => {
       if (disposed || !mountEl) return;
       const w = mountEl.clientWidth || window.innerWidth;
       const h = mountEl.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
+      const nextAspect = w / Math.max(1, h);
+      camZ = nextAspect < 0.78 ? 8.8 : nextAspect < 1.1 ? 7.2 : 6.1;
+      camera.aspect = nextAspect;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (!transitionRef.current.active) {
+        camera.position.z = camZ;
+      }
     };
     window.addEventListener('resize', onResize);
 
@@ -601,9 +612,9 @@ export const MausqiIntro3D: React.FC<MausqiIntro3DProps> = ({ onComplete }) => {
         const p = transitionRef.current.progress;
         const eased = 1 - Math.pow(1 - p, 3);
         camera.position.x = THREE.MathUtils.damp(camera.position.x, 0, 5, dt);
-        camera.position.y = THREE.MathUtils.lerp(1.45, 1.32, eased);
-        camera.position.z = THREE.MathUtils.lerp(7.1, 0.85, eased);
-        camera.lookAt(0, 1.1, -1.2);
+        camera.position.y = THREE.MathUtils.lerp(baseCamY, 1.38, eased);
+        camera.position.z = THREE.MathUtils.lerp(camZ, 0.9, eased);
+        camera.lookAt(0, lookTargetY, -1.2);
 
         if (p >= 1 && !transitionRef.current.completed) {
           transitionRef.current.completed = true;
@@ -611,11 +622,12 @@ export const MausqiIntro3D: React.FC<MausqiIntro3DProps> = ({ onComplete }) => {
           return;
         }
       } else {
-        const targetX = pointerRef.current.x * 0.55;
-        const targetY = 1.45 + pointerRef.current.y * 0.22;
+        const targetX = pointerRef.current.x * 0.48;
+        const targetY = baseCamY + pointerRef.current.y * 0.18;
         camera.position.x = THREE.MathUtils.damp(camera.position.x, targetX, 3.2, dt);
         camera.position.y = THREE.MathUtils.damp(camera.position.y, targetY, 3.2, dt);
-        camera.lookAt(0, 0.72, 0);
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, camZ, 3.2, dt);
+        camera.lookAt(0, lookTargetY, 0);
         heroGroup.rotation.y = THREE.MathUtils.damp(
           heroGroup.rotation.y,
           pointerRef.current.x * 0.14,
@@ -653,7 +665,7 @@ export const MausqiIntro3D: React.FC<MausqiIntro3DProps> = ({ onComplete }) => {
   return (
     <section
       aria-label="Mausqi Café Interactive Proposal Entrance"
-      className={`fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-[#1B0305] text-[#F5EBD0] transition-opacity duration-700 ${
+      className={`fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#1B0305] text-[#F5EBD0] transition-opacity duration-700 ${
         isTransitioning ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -670,32 +682,15 @@ export const MausqiIntro3D: React.FC<MausqiIntro3DProps> = ({ onComplete }) => {
         </p>
       </div>
 
-      {/* Dedicated Isolated WebGL Mount */}
-      <div
-        ref={canvasMountRef}
-        data-testid="intro-3d-canvas"
-        className="absolute inset-0 h-full w-full cursor-pointer"
-        onClick={triggerUnveil}
-      />
-
-      {/* Graceful 2D fallback if WebGL unavailable or reduced-motion */}
-      {webglFallback && (
-        <div className="absolute inset-0 flex items-center justify-center bg-radial from-[#41090C] via-[#210406] to-[#140203]">
-          <div className="flex flex-col items-center gap-6 px-6 text-center">
-            <MausqiLogo surface="dark" className="h-44 w-auto" />
-          </div>
-        </div>
-      )}
-
-      {/* Top Overlay Bar (solid/rgba only, zero backdrop-blur over WebGL) */}
-      <div className="relative z-10 flex items-center justify-between px-6 py-5 sm:px-10">
+      {/* Band 1: Top Header Bar */}
+      <div className="relative z-10 flex shrink-0 items-center justify-between px-5 py-4 sm:px-10 sm:py-5">
         <CoBrandLockup surface="dark" size="sm" />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => setSoundEnabled((v) => !v)}
             aria-label={soundEnabled ? 'Mute ambient chime' : 'Enable ambient chime'}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#D9A86C]/30 bg-[#290709]/90 px-3.5 py-2 text-xs font-medium text-[#F5EBD0] transition-colors hover:border-[#D9A86C] hover:bg-[#41090C] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#D9A86C]/30 bg-[#290709]/95 px-3 py-2 text-xs font-medium text-[#F5EBD0] transition-colors hover:border-[#D9A86C] hover:bg-[#41090C] whitespace-nowrap shrink-0"
           >
             {soundEnabled ? <Volume2 className="h-3.5 w-3.5 text-[#D9A86C]" /> : <VolumeX className="h-3.5 w-3.5 text-[#C9B9A3]" />}
             <span className="hidden sm:inline">{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
@@ -703,7 +698,7 @@ export const MausqiIntro3D: React.FC<MausqiIntro3DProps> = ({ onComplete }) => {
           <button
             type="button"
             onClick={onComplete}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5EBD0]/20 bg-[#290709]/90 px-3.5 py-2 text-xs font-medium text-[#F5EBD0] transition-colors hover:border-[#F5EBD0]/60 hover:bg-[#41090C] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5EBD0]/20 bg-[#290709]/95 px-3.5 py-2 text-xs font-medium text-[#F5EBD0] transition-colors hover:border-[#F5EBD0]/60 hover:bg-[#41090C] whitespace-nowrap shrink-0"
           >
             <span>Skip Intro</span>
             <SkipForward className="h-3.5 w-3.5" />
@@ -711,23 +706,36 @@ export const MausqiIntro3D: React.FC<MausqiIntro3DProps> = ({ onComplete }) => {
         </div>
       </div>
 
-      {/* Bottom Interactive Entrance Prompt */}
-      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-6 pb-8 pt-4 text-center sm:pb-12">
-        <div className="rounded-2xl border border-[#D9A86C]/25 bg-[#1B0305]/90 px-6 py-6 sm:px-10 sm:py-7">
-          <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#D9A86C]">
-            DHA Phase 8 · Karachi · 3:00 PM – 4:00 AM
+      {/* Band 2: Unobstructed 3D Sculpture Stage */}
+      <div className="relative min-h-0 flex-1 w-full">
+        <div
+          ref={canvasMountRef}
+          data-testid="intro-3d-canvas"
+          className="h-full w-full cursor-pointer"
+          onClick={triggerUnveil}
+        />
+
+        {webglFallback && (
+          <div className="absolute inset-0 flex items-center justify-center bg-radial from-[#41090C] via-[#210406] to-[#1B0305]">
+            <MausqiLogo surface="dark" className="h-44 w-auto" />
+          </div>
+        )}
+      </div>
+
+      {/* Band 3: Compact Bottom Title & CTA Dock (Never overlaps 3D scene) */}
+      <div className="relative z-10 shrink-0 border-t border-[#D9A86C]/20 bg-[#1B0305] px-5 pb-6 pt-5 text-center sm:px-10 sm:pb-8 sm:pt-6">
+        <div className="mx-auto flex max-w-4xl flex-col items-center">
+          <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#D9A86C]">
+            DHA Phase 8 · Karachi · 3:00 PM to 4:00 AM
           </p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#F5EBD0] sm:text-5xl">
+          <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-[#F5EBD0] sm:text-4xl">
             Digital Growth Proposal for Mausqi Café
           </h1>
-          <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-[#C9B9A3]">
-            An interactive commercial blueprint uniting afternoon coffee ritual, late-night dining craft, and hyperlocal Phase 8 discovery.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3.5">
             <button
               type="button"
               onClick={triggerUnveil}
-              className="inline-flex items-center gap-2.5 rounded-lg bg-[#D9A86C] px-6 py-3 text-sm font-semibold text-[#210406] transition-transform duration-150 hover:bg-[#E7BA82] active:scale-[0.98] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#D9A86C] px-6 py-2.5 text-sm font-semibold text-[#210406] transition-transform duration-150 hover:bg-[#E7BA82] active:scale-[0.98] whitespace-nowrap shrink-0"
             >
               <span>Enter the Proposal</span>
               <ArrowRight className="h-4 w-4" />
